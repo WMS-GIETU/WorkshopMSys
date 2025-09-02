@@ -1,0 +1,401 @@
+.attendance-modal-header {
+  margin-bottom: 1rem;
+}
+
+/* Styles for the main container to arrange sidebar and content */
+.container {
+  display: flex;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Styles for the main content area */
+.att-main-content {
+  flex: 1;
+  padding: 30px;
+  background-color: #f4f4f4;
+  margin-left: 260px;
+  box-sizing: border-box;
+}
+
+/* Header styling */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.header h1 {
+  font-family: "Inter", sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.user-info {
+  text-align: right;
+}
+
+.user-role {
+  background: linear-gradient(135deg, #3f51b5, #4caf50);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-block;
+}
+
+/* Table container styling */
+.table-content {
+  overflow-x: auto;
+}
+
+/* Table styling */
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #fff;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Table header styling */
+.attendance-table thead {
+  background-color: deepskyblue;
+  color: #fff;
+}
+
+.attendance-table th {
+  padding: 12px 15px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Table body styling */
+.attendance-table tbody tr {
+  border-bottom: 1px solid #ddd;
+  transition: 0.3s;
+}
+
+.attendance-table tbody tr:hover {
+  background-color: #f1f1f1;
+}
+
+.attendance-table td {
+  padding: 12px 15px;
+  font-size: 14px;
+  color: #333;
+}
+
+/* Styles for the actions cell to make buttons side-by-side */
+.actions-cell {
+  display: flex;
+  gap: 5px;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+/* Styles for the icon buttons */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+  margin: 0 2px;
+  transition: all 0.3s ease;
+  user-select: none;
+  border: none;
+  background-color: transparent;
+  color: #333;
+}
+
+/* Specific icon button colors and hover effects */
+.icon-button[title="Edit"] {
+  background-color: #e6f3ff;
+  color: #1976d3;
+}
+
+.icon-button[title="Edit"]:hover {
+  background-color: #1976d3;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.icon-button[title="Delete"] {
+  background-color: #ffe6e6;
+  color: #d32f2f;
+}
+
+.icon-button[title="Delete"]:hover {
+  background-color: #d32f2f;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.icon-button[title="Remove"] {
+  background-color: #ffe6e6;
+  color: #d32f2f;
+}
+
+.icon-button[title="Remove"]:hover {
+  background-color: #d32f2f;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.icon-button[title="Participants"] {
+  background-color: #e0ffe0;
+  color: #388e3c;
+}
+
+.icon-button[title="Participants"]:hover {
+  background-color: #388e3c;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.icon-button[title*="Attendance"] {
+  background-color: #fff3e0;
+  color: #f57c00;
+}
+
+.icon-button[title*="Attendance"]:hover:not(:disabled) {
+  background-color: #f57c00;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+.icon-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: #f5f5f5 !important;
+  color: #999 !important;
+  transform: none !important;
+}
+
+/* Custom scrollbar for sidebar */
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: #334155;
+  border-radius: 3px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: #64748b;
+  border-radius: 3px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Ensure sidebar content doesn't get cut off */
+.sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: #64748b #334155;
+}
+
+/* Responsive adjustments */
+@media(max-width: 768px) {
+  .att-main-content {
+    padding: 20px;
+    margin-left: 0;
+  }
+  .header h1 {
+    font-size: 20px;
+  }
+  .container {
+    flex-direction: column;
+  }
+  .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+  }
+}
+
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  color: white;
+  font-size: 2rem;
+}
+
+.loading-spinner {
+  border: 8px solid #f3f3f3;
+  border-top: 8px solid #3498db;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  animation: spin 2s linear infinite;
+  margin: auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-spinner-small {
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #3498db;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
+
+/* Attendance Modal Overlay */
+.attendance-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* Attendance Modal Content */
+.attendance-modal-content {
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  max-width: 1000px; /* Reduced max-width for smaller modal */
+  min-width: 300px; /* Minimum width for smaller screens */
+  max-height: 95%;
+  overflow: auto;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* Specific styles for the workshop participants table within the modal */
+.wp-table-container {
+  margin-top: 20px;
+  overflow-x: auto;
+  padding: 20px;
+}
+
+/* Styles for PDF export */
+#participants-content-to-print {
+  font-size: 14px; /* Increased font size for PDF */
+  line-height: 1.5; /* Adjusted for readability */
+  padding: 10px;
+}
+
+#participants-content-to-print h2 {
+  font-size: 18px; /* Increased heading size for PDF */
+  margin-bottom: 10px;
+}
+
+#participants-content-to-print .wp-details p {
+  font-size: 14px; /* Increased font size for details */
+  margin: 5px 0;
+}
+
+.wp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px; /* Increased font size for table in PDF */
+}
+
+.wp-table th,
+.wp-table td {
+  border: 1px solid #ddd;
+  padding: 6px;
+  text-align: left;
+  word-break: break-word;
+}
+
+.wp-table th {
+  background-color: #f2f2f2;
+  font-weight: 600;
+}
+
+.wp-no-participants {
+  margin-top: 20px;
+  text-align: center;
+  color: #666;
+  font-size: 14px; /* Increased font size for PDF */
+}
+
+.wp-details {
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.wp-details p {
+  margin: 5px 0;
+}
+
+.wp-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.wp-button {
+  background-color: #007bff;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.wp-button:hover {
+  background-color: #0056b3;
+}
+
+/* Responsive adjustments for modal */
+@media (max-width: 768px) {
+  .attendance-modal-content {
+    width: 90%; /* Slightly reduced width for smaller screens */
+    min-width: 85%; /* Adjusted for smaller modal */
+    padding: 15px;
+  }
+  .wp-table th,
+  .wp-table td {
+    font-size: 12px; /* Increased font size for small screens in PDF */
+    padding: 4px;
+  }
+  #participants-content-to-print {
+    font-size: 12px; /* Increased font size for small screens */
+  }
+  #participants-content-to-print h2 {
+    font-size: 16px; /* Increased heading size for small screens */
+  }
+}

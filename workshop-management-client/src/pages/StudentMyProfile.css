@@ -1,0 +1,110 @@
+/* Custom styles for StudentMyProfile.jsx to achieve a classic and decent look */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap');
+
+.student-profile-container-sw {
+  font-family: 'Playfair Display', serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+
+.profile-wrapper-sw {
+  max-width: 32rem;
+  background-color: transparent;
+  border: 1px solid black;
+  border-radius: 0.5rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.profile-title-sw {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1a2a44;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.05em;
+}
+
+.profile-card-sw {
+  background-color: #fafafa;
+  border: 1px solid #e2e2e2;
+  border-radius: 0.375rem;
+  padding: 1.5rem;
+}
+
+.profile-details-sw {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.profile-field-sw {
+  font-size: 1.125rem;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem; /* Space between label and input */
+}
+
+.field-label-sw {
+  font-weight: 700;
+  color: #1a2a44;
+  margin-right: 0.5rem;
+  white-space: nowrap;
+}
+
+.edit-input-sw {
+  flex-grow: 1; /* Allow input to take available space */
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-family: 'Playfair Display', serif;
+}
+
+.edit-icon-sw {
+  margin-left: 10px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: #2c5282;
+  transition: color 0.2s ease-in-out;
+}
+
+.edit-icon-sw:hover {
+  color: #2b6cb0;
+}
+
+.edit-buttons-sw {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.save-button-sw, .cancel-button-sw {
+  background-color: #2c5282;
+  color: #ffffff;
+  font-family: 'Playfair Display', serif;
+  font-size: 0.9rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.25rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.cancel-button-sw {
+  background-color: #a0aec0;
+}
+
+.save-button-sw:hover {
+  background-color: #2b6cb0;
+}
+
+.cancel-button-sw:hover {
+  background-color: #718096;
+}
