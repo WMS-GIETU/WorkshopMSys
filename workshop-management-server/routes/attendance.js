@@ -6,40 +6,38 @@ const { protect, authorize } = require('../middleware/authMiddleware');
 console.log('--- attendance.js route file loaded ---');
 
 router.post('/mark', protect, authorize(['admin', 'clubMember']), async (req, res) => {
-  const { workshopId, presentUserIds } = req.body;
-  const clubCode = req.user.clubCode;
-
-  if (!clubCode) {
-    return res.status(400).json({ message: 'User does not have a club code.' });
-  }
-
-  try {
-    let attendance = await WorkshopAttendance.findOne({ workshop: workshopId });
-
-    if (attendance) {
-      // Add new attendees, avoiding duplicates
-      presentUserIds.forEach(userId => {
-        if (!attendance.attendees.some(attendee => attendee.user.toString() === userId)) {
-          attendance.attendees.push({ user: userId });
-        }
-      });
-    } else {
-      // Create new attendance document
-      attendance = new WorkshopAttendance({
-        workshop: workshopId,
-        clubCode: clubCode,
-        attendees: presentUserIds.map(userId => ({ user: userId })),
-      });
+    const { workshopId, presentUserIds } = req.body;
+    const clubCode = req.user.clubCode;
+  
+    if (!clubCode) {
+      return res.status(400).json({ message: 'User does not have a club code.' });
     }
-
-    await attendance.save();
-
-    res.status(201).json({ message: 'Attendance marked successfully' });
-  } catch (error) {
-    console.error('Error marking attendance:', error);
-    res.status(500).json({ message: 'Internal server error' });
-  }
-});
+  
+    try {
+      let attendance = await WorkshopAttendance.findOne({ workshop: workshopId });
+  
+      if (attendance) {
+        const userId = presentUserIds[0]; 
+        if (attendance.attendees.some(attendee => attendee.user.toString() === userId)) {
+          return res.status(409).json({ message: 'Attendance already marked for this user.' });
+        }
+        attendance.attendees.push({ user: userId });
+      } else {
+        attendance = new WorkshopAttendance({
+          workshop: workshopId,
+          clubCode: clubCode,
+          attendees: presentUserIds.map(userId => ({ user: userId })),
+        });
+      }
+  
+      await attendance.save();
+  
+      res.status(201).json({ message: 'Attendance marked successfully' });
+    } catch (error) {
+      console.error('Error marking attendance:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
 
 // Get all workshops a user has attended
 router.get('/my-attended-workshops', protect, async (req, res) => {

@@ -26,7 +26,6 @@ const Attendance = () => {
   
   const [modalMode, setModalMode] = useState('view');
   const [scanFace, setScanFace] = useState(false);
-  const [scannedUser, setScannedUser] = useState(null);
   const [scanStatus, setScanStatus] = useState('');
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -34,6 +33,10 @@ const Attendance = () => {
   
   const [editingWorkshopId, setEditingWorkshopId] = useState(null);
   const intervalRef = useRef();
+
+  const [showConfirmOverlay, setShowConfirmOverlay] = useState(false);
+  const [showDuplicateOverlay, setShowDuplicateOverlay] = useState(false);
+  const [scannedUserData, setScannedUserData] = useState(null);
 
   useEffect(() => {
     const loadModels = async () => {
@@ -183,7 +186,16 @@ const Attendance = () => {
 
       if (response.ok) {
         const data = await response.json();
-        setScannedUser(data.user);
+        const isAlreadyMarked = participants.some(p => p.user._id === data.user._id);
+
+        if (isAlreadyMarked) {
+          setScannedUserData(data.user);
+          setShowDuplicateOverlay(true);
+        } else {
+          setScannedUserData(data.user);
+          setShowConfirmOverlay(true);
+        }
+        setScanFace(false);
       } else {
         alert('User not found.');
       }
@@ -193,8 +205,8 @@ const Attendance = () => {
     }
   };
 
-  const handleConfirmAttendance = async (scannedUser) => {
-    if (!selectedWorkshop || !scannedUser) return;
+  const handleConfirmAttendance = async () => {
+    if (!selectedWorkshop || !scannedUserData) return;
 
     try {
       const token = localStorage.getItem('token');
@@ -206,15 +218,12 @@ const Attendance = () => {
         },
         body: JSON.stringify({
           workshopId: selectedWorkshop,
-          presentUserIds: [scannedUser._id]
+          presentUserIds: [scannedUserData._id]
         })
       });
 
       if (response.ok) {
-        alert('Attendance marked successfully!');
-        setParticipants(prev => [...prev, { user: scannedUser }]);
-        setScannedUser(null);
-        setScanFace(false);
+        setParticipants(prev => [...prev, { user: scannedUserData }]);
       } else {
         const data = await response.json();
         alert(data.message || 'Failed to mark attendance.');
@@ -222,11 +231,26 @@ const Attendance = () => {
     } catch (error) {
       console.error('Error marking attendance:', error);
       alert('An error occurred while marking attendance.');
+    } finally {
+        setShowConfirmOverlay(false);
+        setScannedUserData(null);
     }
   };
 
-  const handleRetryScan = () => {
-    setScannedUser(null);
+  const handleConfirmNo = () => {
+    setShowConfirmOverlay(false);
+    setScannedUserData(null);
+  };
+
+  const handleDuplicateRetry = () => {
+    setShowDuplicateOverlay(false);
+    setScannedUserData(null);
+    setScanFace(true);
+  };
+
+  const handleDuplicateClose = () => {
+    setShowDuplicateOverlay(false);
+    setScannedUserData(null);
   };
 
   const handleRemoveAttendee = async (workshopId, userId) => {
@@ -428,7 +452,9 @@ const Attendance = () => {
     setParticipants([]);
     setSelectedWorkshop(null);
     setScanFace(false);
-    setScannedUser(null);
+    setScannedUserData(null);
+    setShowConfirmOverlay(false);
+    setShowDuplicateOverlay(false);
   };
 
   const closeEditModal = () => {
@@ -591,14 +617,6 @@ const Attendance = () => {
                   <canvas ref={canvasRef} style={{ position: 'absolute', top: 0, left: 0 }} />
                 </div>
                 <p>{scanStatus}</p>
-                {scannedUser && (
-                  <div>
-                    <p>Name: {scannedUser.username}</p>
-                    <p>Roll No: {scannedUser.rollNo}</p>
-                    <button onClick={() => handleConfirmAttendance(scannedUser)}>Confirm</button>
-                    <button onClick={() => handleRetryScan()}>Retry</button>
-                  </div>
-                )}
               </div>
             ) : (
               <table className="attendance-table">
@@ -622,6 +640,30 @@ const Attendance = () => {
                 </tbody>
               </table>
             )}
+          </div>
+        </div>
+      )}
+
+      {showConfirmOverlay && (
+        <div className="attendance-modal-overlay">
+          <div className="attendance-modal-content">
+            <h2>Confirm Attendance</h2>
+            <p>Name: {scannedUserData.username}</p>
+            <p>Roll No: {scannedUserData.rollNo}</p>
+            <button onClick={handleConfirmAttendance}>Yes</button>
+            <button onClick={handleConfirmNo}>No</button>
+          </div>
+        </div>
+      )}
+
+      {showDuplicateOverlay && (
+        <div className="attendance-modal-overlay">
+          <div className="attendance-modal-content" style={{ borderColor: 'red' }}>
+            <h2 style={{ color: 'red' }}>Attendance Already Marked ❌</h2>
+            <p>Name: {scannedUserData.username}</p>
+            <p>Roll No: {scannedUserData.rollNo}</p>
+            <button onClick={handleDuplicateRetry}>Retry</button>
+            <button onClick={handleDuplicateClose}>Close</button>
           </div>
         </div>
       )}
