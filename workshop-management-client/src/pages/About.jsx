@@ -14,9 +14,8 @@ const About = () => {
         </header>
 
         <section className="project-synopsis">
-          <h2>Synopsis for Minor Project-I</h2>
 
-          <h3>Title Of Project: Workshop Management System</h3>
+          <h3>Title Of Project: </h3>Workshop Management System
 
           <h3>1. Introduction:</h3>
           <p>
@@ -150,6 +149,9 @@ const About = () => {
           <table>
             <thead>
               <tr>
+                <th colSpan="4" style={{ textAlign: 'center' }}>Team <b>SAM</b></th>
+              </tr>
+              <tr>
                 <th>Roll No</th>
                 <th>Regd No</th>
                 <th>Name of the Student</th>
@@ -182,7 +184,7 @@ const About = () => {
         <section className="supervisor-section">
           <h2>Supervision</h2>
           <p>
-            <strong>Group No:</strong> B14 <br />
+            <strong>Group No:</strong> B-14 <br />
             <strong>Name of the Supervisor:</strong> Mr. Santosh Kumar Panda<br />
             <strong>Name of the Class Teacher:</strong> Mr. Tirupati Sahu
           </p>
