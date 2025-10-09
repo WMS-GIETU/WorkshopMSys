@@ -12,9 +12,11 @@ const transporter = nodemailer.createTransport({
 // Email templates
 const emailTemplates = {
   // Admin registration request to system admin
-  adminRequest: (userData) => ({
-    subject: 'New Admin Registration Request - Workshop Management System',
-    html: `
+  adminRequest: (userData) => {
+    console.log(`[DEBUG] Creating admin request email. FRONTEND_URL is: ${process.env.FRONTEND_URL}`);
+    return {
+      subject: 'New Admin Registration Request - Workshop Management System',
+      html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #3f51b5;">New Admin Registration Request</h2>
         <p>A new user has requested to register as an admin for the Workshop Management System.</p>
@@ -43,12 +45,15 @@ const emailTemplates = {
         </p>
       </div>
     `
-  }),
+    };
+  },
 
   // Club member registration request to club admin
-  memberRequest: (userData) => ({
-    subject: 'New Club Member Registration Request',
-    html: `
+  memberRequest: (userData) => {
+    console.log(`[DEBUG] Creating member request email. FRONTEND_URL is: ${process.env.FRONTEND_URL}`);
+    return {
+      subject: 'New Club Member Registration Request',
+      html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #3f51b5;">New Club Member Registration Request</h2>
         <p>A new user has requested to join your club as a member.</p>
@@ -77,7 +82,8 @@ const emailTemplates = {
         </p>
       </div>
     `
-  }),
+    };
+  },
 
   // Approval/rejection notification
     approvalNotification: (userData) => ({

@@ -67,4 +67,32 @@ router.get('/:workshopId', protect, async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 });
+
+// Remove an attendee from a workshop
+router.delete('/:workshopId/attendees/:userId', protect, authorize(['admin', 'clubMember']), async (req, res) => {
+  const { workshopId, userId } = req.params;
+
+  try {
+    const attendance = await WorkshopAttendance.findOne({ workshop: workshopId });
+
+    if (!attendance) {
+      return res.status(404).json({ message: 'Attendance record not found.' });
+    }
+
+    const attendeeIndex = attendance.attendees.findIndex(attendee => attendee.user.toString() === userId);
+
+    if (attendeeIndex === -1) {
+      return res.status(404).json({ message: 'Attendee not found in this workshop.' });
+    }
+
+    attendance.attendees.splice(attendeeIndex, 1);
+    await attendance.save();
+
+    res.json({ message: 'Attendee removed successfully.' });
+  } catch (error) {
+    console.error('Error removing attendee:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
 module.exports = router;
