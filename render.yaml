@@ -14,15 +14,3 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: MONGO_URI
-        value: "mongodb+srv://workshopmanagementsystemgiet:iZYNvji36OYqxi2r@cluster0.6qzvi0v.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
-      - key: JWT_SECRET
-        value: "iZYNvji36OYqxi2r"
-      - key: ADMIN_EMAIL
-        value: "workshopmanagementsystem.giet@gmail.com"
-      - key: FRONTEND_URL
-        value: "https://workshopmsys.onrender.com"
-      - key: BASE_URL
-        value: "https://workshop-management.onrender.com"
-      - key: REACT_APP_API_URL
-        value: "https://workshop-management.onrender.com"
