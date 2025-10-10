@@ -4,7 +4,7 @@ import * as faceapi from 'face-api.js';
 import { useAuth } from '../context/AuthContext';
 import './Attendance.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faTrash, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
@@ -34,6 +34,9 @@ const Attendance = () => {
   
   const [editingWorkshopId, setEditingWorkshopId] = useState(null);
   const intervalRef = useRef();
+
+  const [showConfirmationOverlay, setShowConfirmationOverlay] = useState(false);
+  const [showAlreadyMarkedOverlay, setShowAlreadyMarkedOverlay] = useState(false);
 
   useEffect(() => {
     const loadModels = async () => {
@@ -173,6 +176,10 @@ const Attendance = () => {
   };
 
   const handleFaceScan = async (userId) => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(`/api/auth/user/${userId}`, {
@@ -183,7 +190,18 @@ const Attendance = () => {
 
       if (response.ok) {
         const data = await response.json();
-        setScannedUser(data.user);
+        const user = data.user;
+        setScannedUser(user);
+
+        const isAlreadyMarked = participants.some(p => p.user._id === user._id);
+
+        if (isAlreadyMarked) {
+          setShowAlreadyMarkedOverlay(true);
+        } else {
+          setShowConfirmationOverlay(true);
+        }
+        setScanFace(false);
+
       } else {
         alert('User not found.');
       }
@@ -193,7 +211,7 @@ const Attendance = () => {
     }
   };
 
-  const handleConfirmAttendance = async (scannedUser) => {
+  const confirmAndMarkAttendance = async () => {
     if (!selectedWorkshop || !scannedUser) return;
 
     try {
@@ -211,10 +229,9 @@ const Attendance = () => {
       });
 
       if (response.ok) {
-        alert('Attendance marked successfully!');
         setParticipants(prev => [...prev, { user: scannedUser }]);
+        setShowConfirmationOverlay(false);
         setScannedUser(null);
-        setScanFace(false);
       } else {
         const data = await response.json();
         alert(data.message || 'Failed to mark attendance.');
@@ -225,7 +242,20 @@ const Attendance = () => {
     }
   };
 
+  const handleNoConfirmation = () => {
+    setShowConfirmationOverlay(false);
+    setScannedUser(null);
+    setScanFace(true); // Go back to scanning
+  };
+
   const handleRetryScan = () => {
+    setShowAlreadyMarkedOverlay(false);
+    setScannedUser(null);
+    setScanFace(true);
+  };
+
+  const handleCloseAlreadyMarked = () => {
+    setShowAlreadyMarkedOverlay(false);
     setScannedUser(null);
   };
 
@@ -591,14 +621,6 @@ const Attendance = () => {
                   <canvas ref={canvasRef} style={{ position: 'absolute', top: 0, left: 0 }} />
                 </div>
                 <p>{scanStatus}</p>
-                {scannedUser && (
-                  <div>
-                    <p>Name: {scannedUser.username}</p>
-                    <p>Roll No: {scannedUser.rollNo}</p>
-                    <button onClick={() => handleConfirmAttendance(scannedUser)}>Confirm</button>
-                    <button onClick={() => handleRetryScan()}>Retry</button>
-                  </div>
-                )}
               </div>
             ) : (
               <table className="attendance-table">
@@ -622,6 +644,36 @@ const Attendance = () => {
                 </tbody>
               </table>
             )}
+          </div>
+        </div>
+      )}
+
+      {showConfirmationOverlay && scannedUser && (
+        <div className="confirmation-overlay">
+          <div className="confirmation-modal">
+            <h3>Confirm Attendance</h3>
+            <p>Name: {scannedUser.username}</p>
+            <p>Roll No: {scannedUser.rollNo}</p>
+            <div className="buttons">
+              <button className="btn btn-yes" onClick={confirmAndMarkAttendance}>Yes</button>
+              <button className="btn btn-no" onClick={handleNoConfirmation}>No</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showAlreadyMarkedOverlay && scannedUser && (
+        <div className="already-marked-overlay">
+          <div className="already-marked-modal">
+            <div className="icon">
+              <FontAwesomeIcon icon={faTimesCircle} />
+            </div>
+            <h3>Attendance Already Marked</h3>
+            <p>Attendance for {scannedUser.username} ({scannedUser.rollNo}) has already been recorded.</p>
+            <div className="buttons">
+              <button className="btn btn-retry" onClick={handleRetryScan}>Retry</button>
+              <button className="btn btn-close" onClick={handleCloseAlreadyMarked}>Close</button>
+            </div>
           </div>
         </div>
       )}
