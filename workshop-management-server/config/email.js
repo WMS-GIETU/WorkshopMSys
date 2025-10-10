@@ -157,11 +157,11 @@ const emailTemplates = {
         <p>Request ID: ${data.requestId}</p>
         
         <div style="margin: 30px 0;">
-          <a href="${process.env.FRONTEND_URL}/approve-update-request/${data.requestId}" 
+          <a href="${process.env.BASE_URL}/api/face/approve-update-request/${data.requestId}" 
              style="background-color: #4caf50; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin-right: 10px;">
             ✅ Approve Request
           </a>
-          <a href="${process.env.FRONTEND_URL}/reject-update-request/${data.requestId}" 
+          <a href="${process.env.BASE_URL}/api/face/reject-update-request/${data.requestId}" 
              style="background-color: #f44336; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">
             ❌ Reject Request
           </a>
