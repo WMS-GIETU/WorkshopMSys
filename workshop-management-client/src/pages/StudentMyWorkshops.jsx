@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './StudentMyWorkshops.css';
+import { FiCalendar, FiUsers, FiAward } from 'react-icons/fi';
 
 const StudentMyWorkshops = () => {
   const [workshops, setWorkshops] = useState([]);
@@ -23,17 +24,17 @@ const StudentMyWorkshops = () => {
   }, []);
 
   return (
-    <div className="student-workshops-container-sw">
+    
       <div className="workshops-wrapper-sw">
-        <h1 className="workshops-title-sw">My Past Workshops</h1>
+        <h1 className="workshops-title-sw">My Attended Workshops</h1>
         {workshops.length > 0 ? (
           <div className="workshops-table-container-sw">
             <table className="workshops-table-sw">
               <thead>
                 <tr className="table-header-sw">
-                  <th className="table-cell-sw">Workshop Title</th>
-                  <th className="table-cell-sw">Club</th>
-                  <th className="table-cell-sw">Date</th>
+                  <th className="table-cell-sw"><FiAward /> Workshop Title</th>
+                  <th className="table-cell-sw"><FiUsers /> Club</th>
+                  <th className="table-cell-sw"><FiCalendar /> Date</th>
                 </tr>
               </thead>
               <tbody>
@@ -48,13 +49,13 @@ const StudentMyWorkshops = () => {
             </table>
           </div>
         ) : (
-          <p className="no-workshops-sw">No past workshops found.</p>
+          <p className="no-workshops-sw">You have not attended any workshops yet.</p>
         )}
         <p className="workshops-footer-sw">
-          View your past workshops and attendance details.
+          This table shows a history of all the workshops you have attended.
         </p>
       </div>
-    </div>
+    
   );
 };
 

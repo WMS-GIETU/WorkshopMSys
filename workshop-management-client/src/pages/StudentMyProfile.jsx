@@ -2,8 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import './StudentMyProfile.css';
 import * as faceapi from 'face-api.js';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faLock, faEdit } from '@fortawesome/free-solid-svg-icons';
+import { FiUser, FiMail, FiPhone, FiAward, FiEdit, FiLock, FiCamera, FiCheckCircle, FiAlertCircle, FiClock } from 'react-icons/fi';
 
 const StudentMyProfile = () => {
   const { user, token, refreshUser } = useAuth();
@@ -51,7 +50,6 @@ const StudentMyProfile = () => {
 
   useEffect(() => {
     if (user) {
-      console.log('User data:', user);
       setProfileData({
         name: user.name,
         rollNo: user.rollNo,
@@ -67,7 +65,6 @@ const StudentMyProfile = () => {
   useEffect(() => {
     const fetchFaceStatus = async () => {
       if (!user || !token) return;
-      console.log('Fetching face status with token:', token);
       try {
         const response = await fetch(`${process.env.REACT_APP_API_URL}/api/face/status`, {
           method: 'GET',
@@ -77,16 +74,13 @@ const StudentMyProfile = () => {
           },
         });
         const data = await response.json();
-        console.log('Face status data:', data);
         if (response.ok) {
           setHasFaceData(data.hasFaceData);
           setUpdateRequestStatus(data.updateRequestStatus);
         } else {
-          console.error('Failed to fetch face status:', data.message);
           setScanStatus(`Error fetching face status: ${data.message}`);
         }
       } catch (error) {
-        console.error('Network error fetching face status:', error);
         setScanStatus('Network error fetching face status.');
       }
     };
@@ -100,7 +94,6 @@ const StudentMyProfile = () => {
         videoRef.current.srcObject = stream;
       }
     } catch (error) {
-      console.error('Error accessing webcam:', error);
       setScanStatus('Error: Could not access webcam. Please ensure camera access is granted.');
     }
   };
@@ -143,8 +136,7 @@ const StudentMyProfile = () => {
     const faceWidth = Math.abs(jawLeft.x - jawRight.x);
     const noseToJawLeft = Math.abs(noseTip.x - jawLeft.x);
     const noseToJawRight = Math.abs(noseTip.x - jawRight.x);
-
-    const ratio = noseToJawLeft / noseToJawRight;
+    const ratio = noseToJawRight / noseToJawLeft;
 
     if (ratio > 1.8) {
       return 'right';
@@ -254,13 +246,12 @@ const StudentMyProfile = () => {
       if (response.ok) {
         setScanStatus('Face data successfully submitted!');
         setHasFaceData(true);
-        setUpdateRequestStatus('none');
+        setUpdateRequestStatus(data.updateRequestStatus || 'fulfilled');
         setScanStep('idle');
       } else {
         setScanStatus(`Error submitting face data: ${data.message}`);
       }
     } catch (error) {
-      console.error('Error during face data submission:', error);
       setScanStatus('Network error during face data submission.');
     } finally {
       setIsSubmitting(false);
@@ -297,13 +288,12 @@ const StudentMyProfile = () => {
       const data = await response.json();
       if (response.ok) {
         alert('Profile updated successfully!');
-        refreshUser(); // Call a function from AuthContext to refresh user data
+        refreshUser();
         setIsEditing(false);
       } else {
         alert(`Error updating profile: ${data.message}`);
       }
     } catch (error) {
-      console.error('Error updating profile:', error);
       alert('Network error during profile update.');
     }
   };
@@ -333,9 +323,9 @@ const StudentMyProfile = () => {
         setScanStatus(`Error requesting update: ${data.message}`);
       }
     } catch (error) {
-      console.error('Error requesting face data update:', error);
       setScanStatus('Network error while requesting face data update.');
-    } finally {
+    }
+    finally {
       setIsSubmittingUpdateRequest(false);
     }
   };
@@ -349,19 +339,21 @@ const StudentMyProfile = () => {
   }
 
   return (
-    <div className="student-profile-container-sw">
+    
       <div className="profile-wrapper-sw">
-        <h1 className="profile-title-sw">My Profile
-          <FontAwesomeIcon 
-            icon={faEdit} 
-            className="edit-icon-sw" 
-            onClick={() => setIsEditing(true)} 
-          />
+        <h1 className="profile-title-sw">
+          My Profile
+          {!isEditing && (
+            <FiEdit 
+              className="edit-icon-sw" 
+              onClick={() => setIsEditing(true)} 
+            />
+          )}
         </h1>
         <div className="profile-card-sw">
           <div className="profile-details-sw">
-            <p className="profile-field-sw">
-              <span className="field-label-sw">Name:</span> 
+            <div className="profile-field-sw">
+              <span className="field-label-sw"><FiUser /> Name</span> 
               {isEditing ? (
                 <input 
                   type="text" 
@@ -370,13 +362,19 @@ const StudentMyProfile = () => {
                   className="edit-input-sw"
                 />
               ) : (
-                profileData.name
+                <span>{profileData.name}</span>
               )}
-            </p>
-            <p className="profile-field-sw"><span className="field-label-sw">Roll No:</span> {profileData.rollNo}</p>
-            <p className="profile-field-sw"><span className="field-label-sw">Email:</span> {profileData.email}</p>
-            <p className="profile-field-sw">
-              <span className="field-label-sw">Mobile No. :</span> 
+            </div>
+            <div className="profile-field-sw">
+              <span className="field-label-sw"><FiAward /> Roll No</span> 
+              <span>{profileData.rollNo}</span>
+            </div>
+            <div className="profile-field-sw">
+              <span className="field-label-sw"><FiMail /> Email</span> 
+              <span>{profileData.email}</span>
+            </div>
+            <div className="profile-field-sw">
+              <span className="field-label-sw"><FiPhone /> Mobile No.</span> 
               {isEditing ? (
                 <input 
                   type="text" 
@@ -385,10 +383,13 @@ const StudentMyProfile = () => {
                   className="edit-input-sw"
                 />
               ) : (
-                profileData.mobileNumber || 'Not Provided'
+                <span>{profileData.mobileNumber || 'Not Provided'}</span>
               )}
-            </p>
-            <p className="profile-field-sw"><span className="field-label-sw">Role:</span> {profileData.role}</p>
+            </div>
+            <div className="profile-field-sw">
+              <span className="field-label-sw">Role</span> 
+              <span>{profileData.role}</span>
+            </div>
             {isEditing && (
               <div className="edit-buttons-sw">
                 <button onClick={handleSave} className="save-button-sw">Save Changes</button>
@@ -406,28 +407,29 @@ const StudentMyProfile = () => {
               </div>
             )}
 
-            {!modelsLoaded && <p className="scan-status-sw">Loading models...</p>}
+            {!modelsLoaded && <p className="scan-status-sw"><FiClock /> Loading models...</p>}
             {modelsLoaded && (
               <>
                 {hasFaceData && (updateRequestStatus === 'none' || updateRequestStatus === 'fulfilled') && (
                   <div className="face-data-exists-sw">
-                    <p>Already Face data exist</p>
-                    <FontAwesomeIcon icon={faLock} className="lock-icon-sw" onClick={handleRequestUpdate} />
+                    <FiCheckCircle style={{ color: 'green' }} /> <p>Face data is securely stored.</p>
+                    <FiLock className="lock-icon-sw" onClick={handleRequestUpdate} title="Request Face Data Update"/>
                   </div>
                 )}
 
                 {updateRequestStatus === 'pending' && (
                   <p className="scan-status-sw info-sw">
-                    Your request to update face data is pending approval.
+                    <FiClock /> Your request to update face data is pending approval.
                   </p>
                 )}
 
                 {updateRequestStatus === 'rejected' && (
                   <div className="face-data-exists-sw">
+                    <FiAlertCircle style={{ color: 'red' }} />
                     <p className="scan-status-sw error-sw">
-                      Your request to update face data was rejected. Please contact admin for more information.
+                      Your request to update face data was rejected.
                     </p>
-                    <FontAwesomeIcon icon={faLock} className="lock-icon-sw" onClick={handleRequestUpdate} />
+                    <FiLock className="lock-icon-sw" onClick={handleRequestUpdate} title="Request Face Data Update"/>
                   </div>
                 )}
 
@@ -438,7 +440,7 @@ const StudentMyProfile = () => {
                       disabled={isScanning || isSubmitting}
                       className={`face-scan-button-sw ${isScanning || isSubmitting ? 'disabled-sw' : ''}`}
                     >
-                      {isScanning ? `Scanning ${scanStep}...` : 'Scan Face'}
+                      <FiCamera /> {isScanning ? `Scanning: ${scanStep}` : 'Scan Face'}
                     </button>
                     <button
                       onClick={handleSubmit}
@@ -479,7 +481,7 @@ const StudentMyProfile = () => {
           </div>
         </div>
       </div>
-    </div>
+    
   );
 };
 

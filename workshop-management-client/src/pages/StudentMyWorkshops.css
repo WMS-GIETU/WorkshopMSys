@@ -1,9 +1,9 @@
-/* Custom styles for StudentMyWorkshops.jsx to achieve a classic and decent look */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
 
 .student-workshops-container-sw {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Poppins', sans-serif;
   min-height: 100vh;
+  
   display: flex;
   justify-content: center;
   align-items: center;
@@ -11,21 +11,22 @@
 }
 
 .workshops-wrapper-sw {
-  max-width: 48rem;
-  background-color: transparent;
-  border: 1px solid black;
-  border-radius: 0.5rem;
-  padding: 2rem;
-  text-align: center;
+  width: 100%;
+  max-width: 950px;
+  background-color: rgba(255, 255, 255, 0.95);
+  border-radius: 1rem;
+  padding: 3rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(12px);
+  text-align: left;
 }
 
 .workshops-title-sw {
-  font-size: 2rem;
+  font-size: 2.75rem;
   font-weight: 700;
-  color: #1a2a44;
+  color: #333;
+  margin-bottom: 2.5rem;
   text-align: center;
-  margin-bottom: 1.5rem;
-  letter-spacing: 0.05em;
 }
 
 .workshops-table-container-sw {
@@ -35,49 +36,52 @@
 .workshops-table-sw {
   width: 100%;
   border-collapse: collapse;
-  border: 1px solid #d4d4d4;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  background-color: #ffffff;
 }
 
 .table-header-sw {
-  background-color: #edf2f7;
+  border-bottom: 1px solid #eee;
+  color: #ffffff;
 }
 
 .table-header-sw .table-cell-sw {
   font-weight: 700;
-  color: #1a2a44;
-  padding: 1rem;
+  padding: 1.5rem;
   text-align: left;
-  border-bottom: 2px solid #d4d4d4;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .table-row-sw {
-  transition: background-color 0.3s ease;
+  border-bottom: 1px solid #eee;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.table-row-sw:last-child {
+  border-bottom: none;
 }
 
 .table-row-sw:hover {
-  background-color: #f9fafb;
+  background-color: rgba(142, 45, 226, 0.1);
+  transform: scale(1.01);
 }
 
 .table-cell-sw {
-  padding: 1rem;
+  padding: 1.5rem;
   font-size: 1rem;
-  color: #374151;
-  border-bottom: 1px solid #d4d4d4;
+  color: #444;
 }
 
 .no-workshops-sw {
-  font-size: 1.125rem;
-  color: #4b5563;
+  font-size: 1.2rem;
+  color: #888;
   text-align: center;
-  padding: 1rem;
+  padding: 4rem;
 }
 
 .workshops-footer-sw {
-  margin-top: 1.5rem;
-  font-size: 0.875rem;
-  color: #4b5563;
+  margin-top: 3rem;
+  font-size: 0.9rem;
+  color: #aaa;
   text-align: center;
 }

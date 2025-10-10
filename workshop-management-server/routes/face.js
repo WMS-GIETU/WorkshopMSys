@@ -43,6 +43,19 @@ router.post('/save', protect, authorize(['student']), async (req, res) => {
   try {
     let faceData = await FaceData.findOne({ userId });
 
+    // Check if the user has an approved update request or no face data exists
+    const updateRequest = await FaceUpdateRequest.findOne({ userId, status: 'approved' }).sort({ createdAt: -1 });
+
+    if (!faceData && !updateRequest) {
+      // Allow submission if no face data exists
+      faceData = await FaceData.create({ userId, faceDescriptors: descriptors });
+      return res.status(201).json({ message: 'Face data submitted successfully', updateRequestStatus: 'none' });
+    }
+
+    if (!updateRequest) {
+      return res.status(403).json({ message: 'No approved update request available' });
+    }
+
     if (faceData) {
       faceData.faceDescriptors = descriptors;
       await faceData.save();
@@ -50,7 +63,14 @@ router.post('/save', protect, authorize(['student']), async (req, res) => {
       faceData = await FaceData.create({ userId, faceDescriptors: descriptors });
     }
 
-    res.status(201).json({ message: 'Face data saved successfully' });
+    // Mark the update request as fulfilled
+    updateRequest.status = 'fulfilled';
+    await updateRequest.save();
+
+    res.status(201).json({ 
+      message: 'Face data saved successfully',
+      updateRequestStatus: 'fulfilled'
+    });
   } catch (error) {
     console.error('Error saving face data:', error);
     res.status(500).json({ message: 'Internal server error' });
